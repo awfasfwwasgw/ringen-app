@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090d14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png">
+<title>Ringen -65 kg · Trainings-App</title>
+<style>
+  :root {
+    --bg: #090d14;
+    --surface: #111824;
+    --surface-2: #182233;
+    --surface-3: #223047;
+    --border: rgba(255,255,255,0.08);
+    --border-hi: rgba(255,255,255,0.14);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --dim: #64748b;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56,189,248,0.14);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.14);
+    --yellow: #facc15;
+    --yellow-dim: rgba(250,204,21,0.15);
+    --red: #f43f5e;
+    --red-dim: rgba(244,63,94,0.16);
+    --gold: #f59e0b;
+    --radius: 18px;
+    --nav-h: 70px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 15px;
+    line-height: 1.42;
+    overscroll-behavior-y: none;
+  }
+  body {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: calc(var(--nav-h) + 92px);
+    background-image: radial-gradient(circle at 80% -10%, rgba(56,189,248,0.08), transparent 45%);
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(9,13,20,0.88);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px 11px;
+  }
+  .top-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #22c55e);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; color: #05131f; letter-spacing: -0.5px;
+    box-shadow: 0 4px 14px rgba(56,189,248,0.28);
+  }
+  .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .phase-seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px;
+    margin-top: 10px; padding: 3px; border-radius: 12px;
+    background: var(--surface); border: 1px solid var(--border);
+  }
+  .phase-btn {
+    padding: 7px 6px; border-radius: 9px; border: none;
+    background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s;
+  }
+  .phase-btn.active {
+    background: var(--surface-3); color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+  }
+
+  /* Day Selector */
+  .day-strip {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+    padding: 12px 14px 4px;
+  }
+  .day-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 9px 2px 7px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); cursor: pointer;
+    font-size: 12px; font-weight: 700; position: relative; transition: all .15s;
+  }
+  .day-btn .dot {
+    width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; background: var(--surface-3);
+  }
+  .day-btn.has-work .dot { background: var(--accent); }
+  .day-btn.gold-day .dot { background: var(--gold); }
+  .day-btn.done-day .dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .day-btn.active {
+    background: var(--surface-2); color: var(--text); border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .day-btn.today::before {
+    content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px;
+    border-radius: 50%; background: var(--gold);
+  }
+
+  /* Views */
+  .view { display: none; padding: 10px 14px 16px; animation: fadeIn .16s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  .hero-card {
+    background: linear-gradient(155deg, #162235 0%, #101724 100%);
+    border: 1px solid rgba(56,189,248,0.22);
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .card-title { font-weight: 800; font-size: 16px; margin: 0; letter-spacing: -0.2px; }
+  .card-sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text); white-space: nowrap;
+  }
+  .pill.blue { background: var(--accent-dim); color: var(--accent); }
+  .pill.green { background: var(--green-dim); color: var(--green); }
+  .pill.yellow { background: var(--yellow-dim); color: var(--yellow); }
+  .pill.red { background: var(--red-dim); color: var(--red); }
+
+  .banner {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 11px 12px; border-radius: 13px; font-size: 12.5px; margin-bottom: 12px;
+    border: 1px solid var(--border); background: var(--surface-2);
+  }
+  .banner.good { background: var(--green-dim); border-color: rgba(34,197,94,0.3); color: #bbf7d0; }
+  .banner.warn { background: var(--yellow-dim); border-color: rgba(250,204,21,0.3); color: #fef08a; }
+  .banner.danger { background: var(--red-dim); border-color: rgba(244,63,94,0.35); color: #fecdd3; }
+  .banner.info { background: var(--accent-dim); border-color: rgba(56,189,248,0.3); color: #bae6fd; }
+
+  /* Progress ring in hero */
+  .hero-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ring-wrap { position: relative; width: 58px; height: 58px; min-width: 58px; }
+  .ring-wrap svg { transform: rotate(-90deg); width: 58px; height: 58px; }
+  .ring-txt {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 900; color: var(--text);
+  }
+
+  /* Exercise Cards */
+  .ex-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 11px; transition: border-color .2s;
+  }
+  .ex-card.done-card { border-color: rgba(34,197,94,0.45); background: linear-gradient(180deg, rgba(34,197,94,0.05), var(--surface)); }
+  .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ex-num {
+    display: inline-flex; width: 22px; height: 22px; border-radius: 7px;
+    background: var(--accent-dim); color: var(--accent); font-size: 11.5px; font-weight: 900;
+    align-items: center; justify-content: center; margin-right: 6px; vertical-align: 1px;
+  }
+  .ex-card.done-card .ex-num { background: var(--green); color: #052e16; }
+  .ex-name { font-weight: 800; font-size: 15px; }
+  .ex-meta { font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 3px; }
+  .ex-cue {
+    font-size: 12px; color: #cbd5e1; background: var(--surface-2);
+    padding: 7px 10px; border-radius: 10px; margin: 9px 0 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .ex-prev { font-size: 11.5px; color: var(--muted); margin-bottom: 7px; display: flex; justify-content: space-between; align-items: center; }
+
+  .set-head, .set-row {
+    display: grid; grid-template-columns: 34px 1fr 1fr 44px; gap: 8px; align-items: center;
+  }
+  .set-head {
+    font-size: 10.5px; color: var(--dim); font-weight: 800; text-transform: uppercase;
+    padding: 0 2px 5px; text-align: center; letter-spacing: 0.5px;
+  }
+  .set-row {
+    padding: 5px 4px; border-radius: 11px; margin-bottom: 6px;
+    background: rgba(255,255,255,0.02); transition: background .15s;
+  }
+  .set-row.done { background: var(--green-dim); }
+  .set-idx { text-align: center; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .set-row.done .set-idx { color: var(--green); }
+  .set-in {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 9px 6px; text-align: center;
+    font-size: 14.5px; font-weight: 800; outline: none; transition: border-color .15s;
+  }
+  .set-in:focus { border-color: var(--accent); }
+  .set-row.done .set-in { background: rgba(9,13,20,0.45); border-color: rgba(34,197,94,0.35); }
+
+  .chk-btn {
+    width: 42px; height: 38px; border-radius: 11px; border: 1px solid var(--border-hi);
+    background: var(--surface-2); color: var(--muted); font-size: 17px; font-weight: 900;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all .14s; margin: 0 auto;
+  }
+  .chk-btn:active { transform: scale(0.92); }
+  .set-row.done .chk-btn { background: var(--green); color: #052e16; border-color: var(--green); }
+
+  /* Checklist items */
+  .chk-row {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 12px; border-radius: 13px; background: var(--surface-2);
+    border: 1px solid var(--border); margin-bottom: 8px; cursor: pointer;
+    transition: all .15s;
+  }
+  .chk-row.checked { background: var(--green-dim); border-color: rgba(34,197,94,0.35); }
+  .chk-sq {
+    width: 24px; height: 24px; min-width: 24px; border-radius: 8px;
+    border: 2px solid var(--dim); display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; color: transparent; margin-top: 1px;
+  }
+  .chk-row.checked .chk-sq { background: var(--green); border-color: var(--green); color: #052e16; }
+  .chk-t { font-weight: 700; font-size: 14px; }
+  .chk-row.checked .chk-t { text-decoration: line-through; opacity: 0.85; }
+  .chk-d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Buttons */
+  .btn {
+    width: 100%; padding: 13px 16px; border-radius: 13px; border: none;
+    font-size: 14.5px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: transform .1s, opacity .15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--accent); color: #06131f; }
+  .btn-green { background: var(--green); color: #052e16; }
+  .btn-surface { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(244,63,94,0.3); }
+  .btn-sm { width: auto; padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Progress bar */
+  .prog { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+  .prog-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: width .28s ease; }
+
+  /* Floating Rest Timer */
+  .float-timer {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(var(--nav-h) + 10px); z-index: 45;
+    width: calc(100% - 24px); max-width: 456px;
+    background: rgba(15,23,42,0.97); backdrop-filter: blur(14px);
+    border: 1px solid var(--accent);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+    border-radius: 16px; padding: 10px 14px;
+    display: none; flex-direction: column; gap: 6px;
+  }
+  .float-timer.show { display: flex; }
+  .ft-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .ft-time { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); line-height: 1; }
+  .ft-lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; letter-spacing: 0.4px; }
+  .ft-prog { height: 4px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .ft-prog-in { height: 100%; background: var(--accent); width: 100%; transition: width .9s linear; }
+
+  /* Big Circular Timer */
+  .big-ring-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px 10px 14px; position: relative;
+  }
+  .big-ring-wrap { position: relative; width: 224px; height: 224px; }
+  .big-ring-wrap svg { transform: rotate(-90deg); width: 224px; height: 224px; }
+  .big-ring-inner {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .t-phase { font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  .t-clock { font-size: 48px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; margin: 2px 0; }
+  .t-sub { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .preset-btn {
+    text-align: left; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); cursor: pointer; transition: all .15s;
+  }
+  .preset-btn.active { border-color: var(--accent); background: var(--accent-dim); }
+  .preset-n { font-weight: 800; font-size: 13.5px; }
+  .preset-i { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Pain & Inputs */
+  .pain-big { font-size: 36px; font-weight: 900; text-align: center; margin: 4px 0; }
+  .pain-slider { width: 100%; accent-color: var(--accent); height: 30px; cursor: pointer; }
+  .in-row { display: flex; gap: 8px; align-items: center; }
+  .txt-in {
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 700; outline: none;
+  }
+  .txt-in:focus { border-color: var(--accent); }
+
+  /* Macros & Stats */
+  .macro-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+  .macro-box {
+    background: var(--surface-2); border-radius: 12px; padding: 10px 4px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .macro-v { font-weight: 900; font-size: 14.5px; }
+  .macro-l { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 600; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 11px;
+  }
+  .stat-l { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .stat-v { font-size: 17px; font-weight: 900; margin-top: 2px; }
+  .stat-s { font-size: 11px; color: var(--accent); margin-top: 2px; font-weight: 600; }
+
+  .retest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .retest-field label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .retest-field input {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 800; outline: none;
+  }
+
+  /* Bottom Navigation */
+  .bnav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; height: var(--nav-h);
+    background: rgba(11,15,24,0.95); backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 50;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--dim);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; cursor: pointer; font-size: 10.5px; font-weight: 700; transition: color .15s;
+  }
+  .nav-btn svg { width: 22px; height: 22px; stroke-width: 2.1; }
+  .nav-btn.active { color: var(--accent); }
+
+  /* Toast */
+  .toast {
+    position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    background: var(--green); color: #052e16; font-weight: 800; font-size: 13px;
+    padding: 9px 18px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: all .24s; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .small { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">Gespeichert!</div>
+
+<!-- HEADER -->
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-icon">-65</div>
+      <div>
+        <div class="brand-title">Ringen Tracker</div>
+        <div class="brand-sub" id="streakSub">0 Einheiten erledigt · Reha & Power</div>
+      </div>
+    </div>
+    <span class="pill blue" id="slotPill">16:15 / 17:00</span>
+  </div>
+  <div class="phase-seg" id="phaseSeg">
+    <button class="phase-btn active" data-phase="A">Phase A · Jetzt</button>
+    <button class="phase-btn" data-phase="B">Phase B · Wo 3–4</button>
+    <button class="phase-btn" data-phase="C">Phase C · Matte</button>
+  </div>
+</header>
+<div id="installBar" style="display:none;margin:10px 14px 0;padding:10px 12px;border-radius:13px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);align-items:center;justify-content:space-between;gap:10px;"><div style="font-size:12.5px;font-weight:700;">📲 Als echte App installieren</div><button class="btn btn-primary btn-sm" id="installBtn">Installieren</button></div>
+
+<!-- ==================== 1. PLAN TAB ==================== -->
+<section class="view active" id="view-train">
+  <div class="day-strip" id="dayStrip"></div>
+  <div id="workoutWrap"></div>
+</section>
+
+<!-- ==================== 2. REHA TAB ==================== -->
+<section class="view" id="view-reha">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Schmerz-Ampel · Rechter Trapez</h2>
+        <div class="card-sub">Nach dem Training & am nächsten Morgen prüfen</div>
+      </div>
+      <span class="pill green" id="ampelPill">🟢 Grün</span>
+    </div>
+    <div class="pain-big" id="painNum">1 / 10</div>
+    <input type="range" min="0" max="10" value="1" class="pain-slider" id="painSlider">
+    <div class="banner good" id="painBox" style="margin-top:10px;">
+      🟢 <strong>0–2/10 (Grün):</strong> Perfekt! Gewebe reagiert gut – Plan normal weiterführen.
+    </div>
+    <div class="in-row">
+      <input type="text" class="txt-in" id="painNote" placeholder="Notiz (z. B. nach Brustpresse / morgens)">
+      <button class="btn btn-primary btn-sm" onclick="logPain()">Loggen</button>
+    </div>
+    <div id="painHist" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">8-Min. Trapez-Reha (3–4×/Wo)</h2>
+        <div class="card-sub">Strikt 0–2/10 Schmerz · Schultern immer tief!</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="startFloatTimer(10,'Isometrie halten')">⏱ 10s</button>
+    </div>
+    <div id="rehaList"></div>
+    <button class="btn btn-surface btn-sm" style="margin-top:4px;" onclick="resetRehaToday()">Heute zurücksetzen</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Return-to-Mat Check (vor Phase C)</h2>
+        <div class="card-sub" id="rtsSub">0 von 4 Kriterien erfüllt</div>
+      </div>
+      <span class="pill blue" id="rtsBadge">0 / 4</span>
+    </div>
+    <div class="prog"><div class="prog-bar" id="rtsBar"></div></div>
+    <div id="rtsList" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="banner warn">
+    <span>⚠️</span>
+    <div><strong>Tabu bis Phase C:</strong> Langhantel-Kniebeugen, Kreuzheben, Klimmzüge, Shrugs, Seitheben, schweres Überkopfdrücken, Ruderergometer & Battle Ropes. <strong>Ultraschall</strong> beim Arzt kurz nachholen!</div>
+  </div>
+</section>
+
+<!-- ==================== 3. TIMER TAB ==================== -->
+<section class="view" id="view-timer">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Ringer- & Pausen-Timer</h2>
+        <div class="card-sub">Signalton + Vibration · Display bleibt wach</div>
+      </div>
+      <span class="pill blue" id="timerHrPill">168–182 bpm</span>
+    </div>
+
+    <div class="big-ring-box">
+      <div class="big-ring-wrap">
+        <svg viewBox="0 0 224 224">
+          <circle cx="112" cy="112" r="98" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+          <circle id="bigRingStroke" cx="112" cy="112" r="98" fill="none" stroke="#38bdf8" stroke-width="12" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0"/>
+        </svg>
+        <div class="big-ring-inner">
+          <div class="t-phase" id="tPhase">VO₂MAX 4×4</div>
+          <div class="t-clock" id="tClock">04:00</div>
+          <div class="t-sub" id="tSub">Runde 1 von 4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:14px;">
+      <button class="btn btn-primary" style="flex:2" id="tStartBtn" onclick="toggleBigTimer()">▶ Start</button>
+      <button class="btn btn-surface" style="flex:1" onclick="resetBigTimer()">↺ Reset</button>
+    </div>
+
+    <div class="small" style="font-weight:800; margin-bottom:8px;">DEINE RINGER-PROTOKOLLE</div>
+    <div class="preset-grid" id="presetGrid"></div>
+
+    <div class="small" style="font-weight:800; margin:10px 0 8px;">SCHNELL-PAUSEN (KRAFT)</div>
+    <div class="btn-row">
+      <button class="btn btn-surface btn-sm" onclick="selectSimpleTimer(60,'Pause 60s')">60s</button>
+      <button class="btn btn-surface btn-sm" onclick="selectSimpleTimer(75,'Pause 75s')">75s</button>
+      <button class="btn btn-surface btn-sm" onclick="selectSimpleTimer(90,'Pause 90s')">90s</button>
+      <button class="btn btn-surface btn-sm" onclick="selectSimpleTimer(120,'Pause 2:00')">2:00</button>
+      <button class="btn btn-surface btn-sm" onclick="selectSimpleTimer(180,'Pause 3:00')">3:00</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 4. -65 KG TAB ==================== -->
+<section class="view" id="view-nutri">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Gewichtsklasse -65 kg (ohne Cutten)</h2>
+        <div class="card-sub">3×/Wo morgens nüchtern · Ziel: 64,8–65,5 kg</div>
+      </div>
+      <span class="pill green" id="avgWBadge">– kg</span>
+    </div>
+    <div class="in-row" style="margin-bottom:10px;">
+      <input type="number" step="0.1" inputmode="decimal" class="txt-in" id="wInput" placeholder="Morgengewicht (z. B. 65.2)">
+      <button class="btn btn-primary btn-sm" onclick="logWeight()">Speichern</button>
+    </div>
+    <div id="wStatus"></div>
+    <div id="wChart" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Tagesziele & Mahlzeiten</h2>
+        <div class="card-sub">Mo–Do Arbeit 07:15–15:45</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm btn-primary" id="btnTDay" onclick="setNutriMode('train')">Training</button>
+        <button class="btn btn-sm btn-surface" id="btnRDay" onclick="setNutriMode('rest')">Ruhetag</button>
+      </div>
+    </div>
+
+    <div class="macro-grid" id="macroGrid"></div>
+
+    <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:13px; padding:11px 12px; margin-top:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div>
+          <div style="font-weight:800; font-size:14px;">💧 Wasser: <span id="wCur">0,0</span> / <span id="wGoal">3,5</span> L</div>
+          <div class="small">Senkt erhöhtes ECW (39,2 %)</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-surface btn-sm" onclick="addWater(-0.25)">−</button>
+          <button class="btn btn-primary btn-sm" onclick="addWater(0.25)">+0,25</button>
+          <button class="btn btn-primary btn-sm" onclick="addWater(0.5)">+0,5 L</button>
+        </div>
+      </div>
+      <div class="prog" style="margin-bottom:0;"><div class="prog-bar" id="waterBar"></div></div>
+    </div>
+
+    <div class="divider"></div>
+    <div id="mealList"></div>
+    <button class="btn btn-surface btn-sm" style="margin-top:4px;" onclick="resetNutriToday()">Tages-Checkliste zurücksetzen</button>
+  </div>
+
+  <div class="banner warn">
+    <span>⚡</span>
+    <div><strong>Kreatin bei -65 kg:</strong> Zieht ~0,8–1,5 kg Wasser in die Muskeln. Wenn du ohne Cutten sicher unter 65,0 kg bleiben willst, vorerst weglassen.</div>
+  </div>
+</section>
+
+<!-- ==================== 5. STATS TAB ==================== -->
+<section class="view" id="view-stats">
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Fitinn mescan · Startwerte</h2>
+        <div class="card-sub">Vergleiche in 4 Wochen unter gleichen Bedingungen</div>
+      </div>
+      <span class="pill blue">Baseline</span>
+    </div>
+    <div class="stat-grid" id="mescanGrid"></div>
+
+    <div class="divider"></div>
+    <div style="font-weight:800; font-size:13.5px; margin-bottom:2px;">4-Wochen Re-Test eintragen</div>
+    <div class="small">Trage nach 4 Wochen deine neuen Werte ein – du siehst sofort die Veränderung.</div>
+    <div class="retest-grid">
+      <div class="retest-field"><label>ECW % (Start: 39,2)</label><input id="rt_ecw" type="number" step="0.1" placeholder="z. B. 37.8"></div>
+      <div class="retest-field"><label>Phasenwinkel ° (Start: 6,0)</label><input id="rt_pa" type="number" step="0.1" placeholder="z. B. 6.3"></div>
+      <div class="retest-field"><label>Torso kg (Start: 14,1)</label><input id="rt_torso" type="number" step="0.1" placeholder="z. B. 14.5"></div>
+      <div class="retest-field"><label>Arm R kg (Start: 1,7)</label><input id="rt_armr" type="number" step="0.1" placeholder="z. B. 1.8"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="margin-top:10px;" onclick="saveRetest()">Re-Test speichern</button>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2 class="card-title">Trainingshistorie</h2>
+        <div class="card-sub">Alle abgeschlossenen Einheiten</div>
+      </div>
+    </div>
+    <div id="histList"></div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title" style="margin-bottom:6px;">Backup & Daten</h2>
+    <div class="small" style="margin-bottom:10px;">Alles bleibt offline & privat auf deinem Handy gespeichert.</div>
+    <div class="btn-row">
+      <button class="btn btn-surface btn-sm" onclick="exportData()">⬇ Backup sichern</button>
+      <button class="btn btn-surface btn-sm" onclick="document.getElementById('impFile').click()">⬆ Laden</button>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger btn-sm" onclick="clearAll()">🗑 Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- FLOATING REST TIMER -->
+<div class="float-timer" id="floatTimer">
+  <div class="ft-top">
+    <div>
+      <div class="ft-lbl" id="ftLbl">SATZ-PAUSE</div>
+      <div class="ft-time" id="ftTime">02:00</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-surface btn-sm" onclick="adjFloat(-15)">−15s</button>
+      <button class="btn btn-surface btn-sm" onclick="adjFloat(15)">+15s</button>
+      <button class="btn btn-primary btn-sm" onclick="stopFloat()">Fertig</button>
+    </div>
+  </div>
+  <div class="ft-prog"><div class="ft-prog-in" id="ftProg"></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav">
+  <button class="nav-btn active" data-view="train">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.5 6.5h11M6.5 17.5h11M4 9v6M20 9v6M8 5v14M16 5v14"/></svg>
+    <span>Plan</span>
+  </button>
+  <button class="nav-btn" data-view="reha">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"/></svg>
+    <span>Reha</span>
+  </button>
+  <button class="nav-btn" data-view="timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+    <span>Timer</span>
+  </button>
+  <button class="nav-btn" data-view="nutri">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span>-65 kg</span>
+  </button>
+  <button class="nav-btn" data-view="stats">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+    <span>Stats</span>
+  </button>
+</nav>
+
+<script>
+/* ===== PWA SERVICE WORKER ===== */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+/* ===== PLAN DATA ===== */
+const DAYS = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+const SLOTS = ['16:15 / 17:00','17:00','Ruhetag','16:15 / 17:00','⭐ 15:30','10:30','Ruhetag'];
+const WORK_INFO = [
+  'Arbeit 07:15–15:45 · 15:15 Snack · Training 16:15 o. 17:00',
+  'Arbeit 07:15–15:45 · Ausdauer 17:00 (spätestens 19:45 fertig)',
+  'Arbeit 07:15–15:45 · RUHETAG + 8 Min. Reha zuhause',
+  'Arbeit 07:15–15:45 · 15:15 Snack · Training 16:15 o. 17:00',
+  'Arbeit 07:15–13:15 · ⭐ GOLD-SLOT 15:30 (leeres Gym!)',
+  'Frei · Ausschlafen ~08:30 · Training 10:30',
+  'Frei · RUHETAG, Schlaf & Meal-Prep'
+];
+
+const PLAN = {
+  A: {
+    0: {
+      title:'Kraft A · Relative Beinkraft & Push', sub:'Phase A · ~65 Min. · Danach 8 Min. Trapez-Reha', type:'strength', showRehaHint:true,
+      exercises:[
+        { id:'box_jumps', name:'Box Jumps (o. Standweitsprünge)', sets:4, target:'4 Sprünge', rest:90, cue:'Maximal explosiv, weich landen, runtersteigen. Arme locker!', unit:'cm' },
+        { id:'leg_press', name:'45°-Beinpresse (o. Sitzend)', sets:4, target:'5–6 Wdh. · RIR 2', rest:180, cue:'2 Sek. runter, MAXIMAL EXPLOSIV raus! Kopf flach, Schultern locker!' },
+        { id:'seated_leg_curl', name:'Sitzender Beinbeuger', sets:3, target:'6–8 Wdh. · RIR 2', rest:120, cue:'Explosiv anziehen, 2 Sek. kontrolliert lösen.' },
+        { id:'adductor', name:'Adduktoren-Maschine', sets:3, target:'10–12 Wdh. · RIR 2', rest:90, cue:'Schutz für Knie, Guard & Sprawl.' },
+        { id:'chest_press', name:'Sitzende Brustpresse (tiefer Griff)', sets:3, target:'6–8 Wdh. · RIR 2–3', rest:120, cue:'Schultern tief ins Polster! Strikt 0–2/10 Schmerz.' },
+        { id:'triceps_cable', name:'Trizepsdrücken am Kabelzug', sets:3, target:'10–12 Wdh. · RIR 2', rest:75, cue:'Ellbogen eng am Körper, Nacken entspannt.' },
+        { id:'pallof_deadbug', name:'Pallof Press + Dead Bugs', sets:3, target:'10/Seite', rest:60, cue:'Rumpf-Anti-Rotation fürs Grappling.' }
+      ]
+    },
+    1: {
+      title:'Zone 2 · Cardiac Output', sub:'Phase A · 50 Min. · 100 % trapezfrei', type:'cardio', preset:'zone2',
+      items:[
+        { id:'a_di_1', title:'Fahrradergometer oder Laufband (10 % Steigung gehen)', desc:'50 Min. durchgehend bei 130–145 bpm (Nasenatmung möglich). Hände locker!' },
+        { id:'a_di_2', title:'Kein Ziehen am Lenker · Kein Sprinten', desc:'Vergrößert dein Herzschlagvolumen für schnelle Erholung im Kampf.' },
+        { id:'a_di_3', title:'5 Min. Hüfte & Beine lockern', desc:'Bis 22:00 ins Bett für volle Heilung!' }
+      ]
+    },
+    2: {
+      title:'Mittwoch · Ruhetag & Reha', sub:'Erholung mitten in der Arbeitswoche', type:'rest',
+      items:[
+        { id:'a_mi_1', title:'8 Min. Trapez-Reha (im Reha-Tab abhaken)', desc:'Nacken-Isometrie, Scapular Setting, Prone W/T, sanfte BWS-Rolle.' },
+        { id:'a_mi_2', title:'15–20 Min. lockerer Spaziergang', desc:'Fördert Durchblutung & senkt Stress.' },
+        { id:'a_mi_3', title:'Ruhetag-Kalorien (~2.400 kcal) & 8,5+ h Schlaf', desc:'Gewebeheilung passiert im Tiefschlaf.' }
+      ]
+    },
+    3: {
+      title:'Kraft B · Hüft-Power & Sicherer OK', sub:'Phase A · ~65 Min. · Danach 8 Min. Trapez-Reha', type:'strength', showRehaHint:true,
+      exercises:[
+        { id:'skater_hops', name:'Single-Leg Skater Hops', sets:3, target:'5/Bein', rest:75, cue:'Explosiv seitlich springen, stabil auf einem Bein landen.', unit:'BW' },
+        { id:'hip_thrust', name:'Hip Thrust Maschine / Glute Drive', sets:4, target:'5–6 Wdh. · RIR 2', rest:180, cue:'Takedown- & Brückenpower! Explosiv hoch, 1 Sek. oben fest anspannen.' },
+        { id:'single_leg_press', name:'Einbeinige Beinpresse', sets:4, target:'6/Bein · RIR 2', rest:120, cue:'Explosiver Abdruck wie beim Single-/Double-Leg Shot.' },
+        { id:'lying_leg_curl', name:'Liegender Beinbeuger', sets:3, target:'6–8 Wdh. · RIR 2', rest:120, cue:'Kopf & Schultern komplett entspannt.' },
+        { id:'butterfly', name:'Butterfly / Pec Deck', sets:3, target:'10–12 Wdh. · RIR 2–3', rest:90, cue:'Schultern tief halten.' },
+        { id:'preacher_curl', name:'Scott-Curl Maschine (Preacher)', sets:3, target:'8–10 Wdh. · RIR 2', rest:75, cue:'Oberarme abgestützt → kein Zug am Trapez!' },
+        { id:'bridge_row', name:'Ab Wo 2: Brustgestütztes Rudern (leicht!)', sets:3, target:'10–12 · Tempo 3-1-3', rest:90, cue:'Brücken-Übung! Sehr leicht, Schultern TIEF, strikt 0–2/10 Schmerz.' },
+        { id:'grip_core', name:'Griffkraft-Holds + Reverse Crunches', sets:3, target:'25s / 12 Wdh.', rest:60, cue:'Unterarm beim Halten auf Oberschenkel ablegen.' }
+      ]
+    },
+    4: {
+      title:'⭐ Gold-Slot · VO₂max 4×4', sub:'Phase A · 15:30 · 40 Min. · Härteste Einheit!', type:'cardio', gold:true, preset:'vo2max',
+      items:[
+        { id:'a_fr_1', title:'10 Min. Warm-up am Bike (120–135 bpm)', desc:'Locker einrollen.' },
+        { id:'a_fr_2', title:'4 × 4 Minuten HART (168–182 bpm)', desc:'Dazwischen je 3 Min. locker (125–135 bpm). Im Sitzen, nicht am Lenker reißen!' },
+        { id:'a_fr_3', title:'5 Min. Cool-down + Trapez-Reha', desc:'Nutze direkt den 4×4-Timer oben!' }
+      ]
+    },
+    5: {
+      title:'Samstag · Ringer-Intervalle + Zone 2', sub:'Phase A · 10:30 · 40 Min. · Kampfsimulation', type:'cardio', preset:'ringer2040',
+      items:[
+        { id:'a_sa_1', title:'10 Min. Warm-up (Bike)', desc:'Locker warmfahren.' },
+        { id:'a_sa_2', title:'2 Blöcke à 6 Min. (4 Min. Pause dazwischen)', desc:'Wo 1: 20s All-Out / 40s locker · Wo 2: 30s hart / 30s locker.' },
+        { id:'a_sa_3', title:'15 Min. Zone 2 Cool-down (125–140 bpm)', desc:'Baut Laktat ab. Restlicher Tag frei!' }
+      ]
+    },
+    6: {
+      title:'Sonntag · Komplette Erholung', sub:'Meal-Prep & Schlaf tanken', type:'rest',
+      items:[
+        { id:'a_so_1', title:'Ausschlafen & 10 Min. lockere Mobilität', desc:'Hüfte, Beinbeuger, BWS.' },
+        { id:'a_so_2', title:'Meal-Prep für Mo–Do vorbereiten', desc:'Reis/Nudeln, Fleisch/Fisch & 15:15-Snacks.' },
+        { id:'a_so_3', title:'Morgengewicht-Schnitt im -65 kg Tab checken', desc:'Zielband: 64,8–65,5 kg.' }
+      ]
+    }
+  },
+  B: {
+    0: {
+      title:'Oberkörper A · Torso & 3-1-3 Zug', sub:'Phase B · Heavy Slow Resistance + 20 Min. Zone 2', type:'strength',
+      exercises:[
+        { id:'cs_row_b', name:'Brustgestütztes Rudern (neutral)', sets:4, target:'10–12 · Tempo 3-1-3', rest:120, cue:'Schultern ZUERST tief & hinten! 3 Sek. langsam ablassen.' },
+        { id:'chest_press_b', name:'Brustpresse / Schrägbank-Maschine', sets:4, target:'6–8 Wdh. · RIR 2', rest:120, cue:'Explosiv drücken, kontrolliert ablassen.' },
+        { id:'lat_pulldown_b', name:'Latzug enger neutraler Griff', sets:3, target:'10–12 · RIR 2–3', rest:120, cue:'Leicht starten, Schultern tief – kein Hochziehen!' },
+        { id:'face_pulls', name:'Kabel Face-Pulls (leicht)', sets:3, target:'15 Wdh.', rest:75, cue:'Außenrotation & mittlerer/unterer Trapez.' },
+        { id:'arms_superset', name:'Scott-Curl (rechts zuerst!) + Trizeps', sets:3, target:'8–10 Wdh.', rest:75, cue:'Immer rechts starten, links exakt gleiche Wdh.!' },
+        { id:'neck_iso_b', name:'Nacken-Isometrie (50–60 % Kraft)', sets:3, target:'10s × 4 Richt.', rest:60, cue:'Strikt schmerzfrei, 0–1/10.' },
+        { id:'z2_finisher', name:'Zone 2 Finisher (Bike)', sets:1, target:'20 Min. · 130–145 bpm', rest:60, cue:'Lockeres Ausfahren.', unit:'min' }
+      ]
+    },
+    1: {
+      title:'Unterkörper A · Relative Maximalkraft', sub:'Phase B · Schwere explosive Sätze für -65 kg', type:'strength',
+      exercises:[
+        { id:'box_jumps', name:'Box Jumps', sets:4, target:'4 Sprünge', rest:90, cue:'Maximal explosiv, weich landen.', unit:'cm' },
+        { id:'leg_press', name:'45°-Beinpresse (schwer!)', sets:4, target:'4–5 Wdh. · RIR 2', rest:180, cue:'Maximal explosiv rausdrücken! 3 Min. volle Pause.' },
+        { id:'seated_leg_curl', name:'Sitzender Beinbeuger', sets:3, target:'6–8 Wdh.', rest:120, cue:'Explosiv anziehen.' },
+        { id:'adductor', name:'Adduktoren-Maschine', sets:3, target:'10 Wdh.', rest:90, cue:'Kontrolliert & stark.' },
+        { id:'ab_machine', name:'Bauchmaschine (schwer)', sets:3, target:'8–10 Wdh.', rest:75, cue:'Kräftig einrollen, Nacken locker.' }
+      ]
+    },
+    2: {
+      title:'Mittwoch · Ruhetag', sub:'Regeneration mitten in der Woche', type:'rest',
+      items:[
+        { id:'b_mi_1', title:'10 Min. BWS- & Hüftmobilität', desc:'Hält Brustwirbelsäule frei → entlastet Trapez.' },
+        { id:'b_mi_2', title:'Ruhetag-Ernährung & 8,5+ h Schlaf', desc:'~2.400 kcal, 140 g Protein.' }
+      ]
+    },
+    3: {
+      title:'Oberkörper B · Unilateral & Griffkraft', sub:'Phase B · Ausgleich Arm R (1,7) vs. L (1,8 kg)', type:'strength',
+      exercises:[
+        { id:'one_arm_row', name:'Einarmiges Kabelrudern (3-1-2)', sets:4, target:'10–12/Arm · RECHTS ZUERST', rest:90, cue:'IMMER mit rechts beginnen! Links exakt gleiche Wdh.!' },
+        { id:'dip_machine', name:'Dip-Maschine oder Butterfly', sets:3, target:'8–10 Wdh. · RIR 2', rest:120, cue:'Schultern tief halten.' },
+        { id:'straight_arm_pd', name:'Straight-Arm Pulldown (Kabel)', sets:3, target:'12 Wdh.', rest:90, cue:'Underhook-Kraft ohne oberen Trapez!' },
+        { id:'farmers_walk', name:'Leichte Farmer\'s Walks', sets:3, target:'35 m', rest:90, cue:'Nur bei 0/10 Schmerz! Schultern aktiv nach unten.', unit:'kg/H' },
+        { id:'pallof_knee', name:'Pallof Press + Captain\'s Chair', sets:3, target:'12 Wdh.', rest:60, cue:'Explosive Rumpfkontrolle.' }
+      ]
+    },
+    4: {
+      title:'⭐ Gold-Slot · Explosivität + Intervalle', sub:'Phase B · 15:30 · Power + 20 Min. Ringer-Blöcke', type:'strength', gold:true, preset:'ringer3030',
+      exercises:[
+        { id:'broad_jumps', name:'Standweitsprünge (Broad Jumps)', sets:4, target:'3 Sprünge', rest:90, cue:'Maximale Weite, weich landen!', unit:'cm' },
+        { id:'hip_thrust', name:'Hip Thrust Maschine (schwer!)', sets:4, target:'5 Wdh. · RIR 2', rest:180, cue:'Explosiv hoch, 3 Min. volle Pause.' },
+        { id:'single_leg_press', name:'Einbeinige Beinpresse', sets:3, target:'6/Bein', rest:120, cue:'Explosiver Shot-Abdruck.' },
+        { id:'lying_leg_curl', name:'Liegender Beinbeuger', sets:3, target:'6–8 Wdh.', rest:120, cue:'Kopf entspannt.' },
+        { id:'fr_intervals', name:'20 Min. Ringer-Intervalle (30/30)', sets:2, target:'6 Min. Blöcke', rest:240, cue:'Starte den 30/30-Timer oben!', unit:'Rdn' }
+      ]
+    },
+    5: {
+      title:'Samstag · Zone 2 + Schattenringen', sub:'Phase B · 10:30 · Ausdauer & Beinarbeit', type:'cardio', preset:'zone2',
+      items:[
+        { id:'b_sa_1', title:'45–50 Min. Zone 2 (130–145 bpm)', desc:'Bike oder Laufband-Steigungsgehen.' },
+        { id:'b_sa_2', title:'10 Min. Solo-Schattenringen (No-Contact)', desc:'Stance & Motion, Level-Changes, Penetration Steps – noch keine schnellen Sprawls!' }
+      ]
+    },
+    6: {
+      title:'Sonntag · Komplette Erholung', sub:'Regeneration & Vorbereitung', type:'rest',
+      items:[{ id:'b_so_1', title:'Ausschlafen, Meal-Prep & Gewicht checken', desc:'Morgens nüchtern im Zielband 64,8–65,5 kg?' }]
+    }
+  },
+  C: {
+    0:{ title:'Phase C · Return to Mat (4 Stufen)', sub:'Erst wenn alle 4 RTS-Kriterien im Reha-Tab ✓ sind!', type:'cardio', items:[
+      { id:'c_1', title:'Woche 5 (Stufe 1): Solo-Schattenringen + 2× Kraft/Wo', desc:'Stance & Motion, Level-Changes, Penetration Steps ohne Partner.' },
+      { id:'c_2', title:'Woche 6 (Stufe 2): Partner-Drilling OHNE Gegenwehr', desc:'Saubere Shots, leichtes Pummeling, kein harter Collar-Tie!' },
+      { id:'c_3', title:'Woche 7 (Stufe 3): Situations-Sparring (60–70 %)', desc:'Bodenlage / kontrolliertes Hand-Fighting, Sprawls langsam steigern.' },
+      { id:'c_4', title:'Ab Woche 8 (Stufe 4): Freies Sparring!', desc:'Dauerhaft 2×/Wo Relative Kraft & 1–2× Zone 2 beibehalten!' }
+    ]},
+    1:{ title:'Phase C · Matte / Relative Kraft', sub:'2×/Woche Kraft halten', type:'rest', items:[{id:'c_di',title:'Ganzkörper Relative Kraft (45 Min.)',desc:'Box Jumps, Beinpresse 4×5, Hip Thrust 4×5, Rudern 3×8, Brustpresse 3×6, Core.'}]},
+    2:{ title:'Phase C · Matte oder Ruhetag', sub:'Je nach Vereinsplan', type:'rest', items:[{id:'c_mi',title:'Schmerz-Ampel im Blick (0–1/10)',desc:'Am Folgetag keine Steifheit im rechten Trapez!'}]},
+    3:{ title:'Phase C · Technik / Zone 2', sub:'Ausdauer erhalten', type:'rest', items:[{id:'c_do',title:'Technik oder 40 Min. Zone 2 (130–145 bpm)',desc:'Hält deinen Motor auf Elite-Niveau.'}]},
+    4:{ title:'⭐ Phase C · Kraft + Explosivität', sub:'15:30 Gold-Slot', type:'rest', items:[{id:'c_fr',title:'2. Krafteinheit der Woche (45 Min.)',desc:'Sprünge, Einbeinige Kraft, Zugübungen, Nacken-Isometrie.'}]},
+    5:{ title:'Phase C · Drilling / Zone 2', sub:'10:30', type:'rest', items:[{id:'c_sa',title:'Drilling oder 45 Min. Zone 2',desc:'Gewicht entspannt bei ~65 kg halten.'}]},
+    6:{ title:'Sonntag · Ruhetag', sub:'Erholung', type:'rest', items:[{id:'c_so',title:'Schlaf, Mobilität & Meal-Prep',desc:'Bereit für die neue Woche!'}]}
+  }
+};
+
+const REHA_ITEMS = [
+  { id:'r_iso', title:'Nacken-Isometrie (4 Richtungen)', desc:'25–30 % Druck gegen die Hand (Kopf bewegt sich nicht) · 3 × 10 Sek./Richtung.' },
+  { id:'r_scap', title:'Scapular Setting (Schulterblatt)', desc:'Schulterblätter bewusst nach hinten & UNTEN ziehen, 5 Sek. halten · 3 × 10.' },
+  { id:'r_wt', title:'Prone „W“ & „T“ (Bauchlage Schrägbank)', desc:'Ohne Gewicht! Daumen hoch, Schultern tief, 2 Sek. oben halten · 3 × 12.' },
+  { id:'r_bws', title:'BWS-Mobilität (Faszienrolle)', desc:'2 Min. sanft über den mittleren Rücken – NICHT direkt auf den oberen Trapez!' }
+];
+
+const RTS_ITEMS = [
+  { id:'rts_1', title:'100 % schmerzfreie Beweglichkeit', desc:'Nacken & Schulter links = rechts ohne Ziehen.' },
+  { id:'rts_2', title:'Kraftsymmetrie ≥ 90–95 %', desc:'Einarmiges Rudern & Nacken-Isometrie rechts = links.' },
+  { id:'rts_3', title:'Kein „Shrugging“ (Hochziehen)', desc:'Rechte Schulter bleibt beim Rudern, Latzug & Tragen stabil unten.' },
+  { id:'rts_4', title:'Snap-Down- & Sprawl-Test bestanden', desc:'Simulierte Abwehr währenddessen UND 24 h danach bei 0/10 Schmerz.' }
+];
+
+const MEALS = [
+  { id:'m1', time:'06:25', title:'Frühstück', desc:'80 g Haferflocken + 250 g Skyr/Topfen + Milch + Apfel/Beeren + 15 g Walnüsse (580 kcal · 34g P)' },
+  { id:'m2', time:'10:00', title:'Jause (Arbeit)', desc:'2 Vollkornweckerl mit Pute/Schinken + 2 gekochte Eier + Paprika (480 kcal · 30g P)' },
+  { id:'m3', time:'12:30', title:'Mittagessen', desc:'110 g Reis/Nudeln (trocken) + 150 g Huhn/Rind/Lachs + Gemüse (630 kcal · 40g P)' },
+  { id:'m4', time:'15:15', title:'⭐ Pre-Workout + Kollagen', desc:'1 Banane + 200 g Skyr/Shake + vor Reha 15 g Kollagen & O-Saft + 500 ml Wasser (340 kcal · 24g P)' },
+  { id:'m5', time:'18:15', title:'Abendessen', desc:'380 g Kartoffeln (Kalium gegen ECW!) + 150 g Lachs/Huhn/Eier + Gemüse + 1 EL Öl (640 kcal · 35g P)' }
+];
+
+const PRESETS = {
+  vo2max: { name:'VO₂max 4×4', info:'4m hart / 3m locker × 4', hr:'168–182 bpm', work:240, rest:180, rounds:4, mode:'interval' },
+  ringer2040: { name:'Ringer 20/40', info:'20s All-Out / 40s locker × 6', hr:'Maximal', work:20, rest:40, rounds:6, mode:'interval' },
+  ringer3030: { name:'Ringer 30/30', info:'30s hart / 30s locker × 6', hr:'170–190 bpm', work:30, rest:30, rounds:6, mode:'interval' },
+  alactic: { name:'Alaktazid 6s/90s', info:'6s Sprint / 90s Pause × 10', hr:'Explosiv', work:6, rest:90, rounds:10, mode:'interval' },
+  zone2: { name:'Zone 2 (50 Min)', info:'Cardiac Output durchgehend', hr:'130–145 bpm', work:3000, rest:0, rounds:1, mode:'zone2' },
+  iso10: { name:'Reha Isometrie', info:'10s halten / 10s Pause × 4', hr:'0–1/10 Schmerz', work:10, rest:10, rounds:4, mode:'interval' }
+};
+
+/* ===== STATE ===== */
+const KEY = 'ringen65_pwa_v2';
+function today() { return new Date().toISOString().slice(0,10); }
+function todayIdx() { const d = new Date().getDay(); return d === 0 ? 6 : d - 1; }
+function defState() {
+  return {
+    phase:'A', day:todayIdx(), sets:{}, lastBest:{}, cardioDone:{},
+    rehaDone:{}, rtsDone:{}, painLogs:[], weights:[],
+    nutriMode:'train', mealsDone:{}, water:{}, history:[],
+    retest:{ ecw:'', pa:'', torso:'', armr:'' }
+  };
+}
+let state = (() => { try { const r = localStorage.getItem(KEY); return r ? {...defState(), ...JSON.parse(r)} : defState(); } catch(e){ return defState(); } })();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+/* ===== AUDIO + WAKE LOCK ===== */
+let audioCtx = null, wakeLock = null;
+function beep(freq=880, dur=150, count=1) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    for (let i=0; i<count; i++) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value = freq; o.type = 'sine';
+      const st = audioCtx.currentTime + i*(dur/1000 + 0.08);
+      g.gain.setValueAtTime(0.18, st);
+      g.gain.exponentialRampToValueAtTime(0.001, st + dur/1000);
+      o.start(st); o.stop(st + dur/1000);
+    }
+    if (navigator.vibrate) navigator.vibrate(count > 1 ? [130, 80, 130] : 90);
+  } catch(e){}
+}
+async function keepAwake(on) {
+  try {
+    if (on && 'wakeLock' in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request('screen');
+    else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+  } catch(e){}
+}
+
+/* ===== FLOATING REST TIMER ===== */
+let fInt = null, fRem = 0, fTot = 1;
+function startFloatTimer(sec, label='SATZ-PAUSE') {
+  clearInterval(fInt);
+  fRem = sec; fTot = Math.max(1, sec);
+  document.getElementById('ftLbl').textContent = label.toUpperCase();
+  document.getElementById('floatTimer').classList.add('show');
+  renderFloat();
+  fInt = setInterval(() => {
+    fRem--; renderFloat();
+    if (fRem <= 0) {
+      clearInterval(fInt);
+      beep(980, 180, 2);
+      document.getElementById('ftLbl').textContent = 'PAUSE VORBEI! NÄCHSTER SATZ';
+      setTimeout(() => { if (fRem <= 0) stopFloat(); }, 4500);
+    }
+  }, 1000);
+}
+function adjFloat(d) { fRem = Math.max(0, fRem + d); fTot = Math.max(fTot, fRem); renderFloat(); }
+function stopFloat() { clearInterval(fInt); document.getElementById('floatTimer').classList.remove('show'); }
+function renderFloat() {
+  const m = String(Math.floor(Math.max(0,fRem)/60)).padStart(2,'0');
+  const s = String(Math.max(0,fRem)%60).padStart(2,'0');
+  document.getElementById('ftTime').textContent = `${m}:${s}`;
+  document.getElementById('ftProg').style.width = `${Math.max(0, (fRem / fTot) * 100)}%`;
+}
+
+/* ===== RENDER HEADER & DAYS ===== */
+function renderHeader() {
+  document.querySelectorAll('.phase-btn').forEach(b => b.classList.toggle('active', b.dataset.phase === state.phase));
+  document.getElementById('streakSub').textContent = `${state.history.length} Einheiten erledigt · Reha & Power`;
+  document.getElementById('slotPill').textContent = SLOTS[state.day];
+}
+
+function renderDays() {
+  const ti = todayIdx(), p = PLAN[state.phase];
+  document.getElementById('dayStrip').innerHTML = DAYS.map((d, i) => {
+    const w = p[i];
+    const done = state.history.some(h => h.date === today() && h.day === i && h.phase === state.phase);
+    const cls = ['day-btn', i===state.day?'active':'', i===ti?'today':'', w.type!=='rest'?'has-work':'', w.gold?'gold-day':'', done?'done-day':''].join(' ');
+    return `<button class="${cls}" onclick="pickDay(${i})"><span>${d}</span><span class="dot"></span></button>`;
+  }).join('');
+}
+
+/* ===== RENDER WORKOUT ===== */
+function renderWorkout() {
+  const w = PLAN[state.phase][state.day], d = today();
+  let total = 0, done = 0;
+  if (w.type === 'strength') {
+    w.exercises.forEach(ex => {
+      total += ex.sets;
+      for (let s=0; s<ex.sets; s++) if (state.sets[`${d}|${state.phase}|${state.day}|${ex.id}|${s}`]?.done) done++;
+    });
+  } else {
+    total = w.items.length;
+    w.items.forEach(it => { if (state.cardioDone[`${d}|${it.id}`]) done++; });
+  }
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const circ = 2 * Math.PI * 24;
+  const dash = circ * (1 - pct / 100);
+
+  let html = `
+    <div class="card hero-card">
+      <div class="hero-flex">
+        <div>
+          <span class="pill ${w.gold ? 'yellow' : (w.type==='rest' ? 'green' : 'blue')}" style="margin-bottom:6px;">${DAYS[state.day]} · Phase ${state.phase}</span>
+          <h2 class="card-title">${w.title}</h2>
+          <div class="card-sub">${w.sub}</div>
+          <div class="small" style="margin-top:6px;">🕒 ${WORK_INFO[state.day]}</div>
+        </div>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="24" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="5"/>
+            <circle cx="29" cy="29" r="24" fill="none" stroke="${pct===100?'#22c55e':'#38bdf8'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}"/>
+          </svg>
+          <div class="ring-txt">${pct}%</div>
+        </div>
+      </div>
+      ${w.preset ? `<div style="margin-top:11px;"><button class="btn btn-primary btn-sm" onclick="jumpPreset('${w.preset}')">⏱ ${PRESETS[w.preset].name} Timer starten</button></div>` : ''}
+    </div>
+  `;
+
+  if (w.showRehaHint) {
+    html += `<div class="banner info" style="cursor:pointer;" onclick="switchView('reha')">
+      <span>💙</span>
+      <div><strong>Nach dem Krafttraining:</strong> 8 Min. Trapez-Reha + Schmerz-Ampel checken → <u>Zum Reha-Tab</u></div>
+    </div>`;
+  }
+
+  if (w.type === 'strength') {
+    w.exercises.forEach((ex, idx) => {
+      const prev = state.lastBest[ex.id];
+      let exDone = 0, rows = '';
+      for (let s=0; s<ex.sets; s++) {
+        const k = `${d}|${state.phase}|${state.day}|${ex.id}|${s}`;
+        const cur = state.sets[k] || { kg: prev?.kg || '', reps:'', done:false };
+        if (cur.done) exDone++;
+        rows += `
+          <div class="set-row ${cur.done?'done':''}">
+            <div class="set-idx">${s+1}</div>
+            <input class="set-in" type="text" inputmode="decimal" placeholder="${ex.unit||'kg'}" value="${cur.kg}" onchange="setVal('${k}','${ex.id}','kg',this.value)">
+            <input class="set-in" type="text" inputmode="numeric" placeholder="Wdh" value="${cur.reps}" onchange="setVal('${k}','${ex.id}','reps',this.value)">
+            <button class="chk-btn" onclick="toggleSet('${k}','${ex.id}',${ex.rest},'${ex.name.replace(/'/g,'')}')">✓</button>
+          </div>`;
+      }
+      html += `
+        <div class="ex-card ${exDone===ex.sets?'done-card':''}">
+          <div class="ex-top">
+            <div>
+              <div class="ex-name"><span class="ex-num">${idx+1}</span>${ex.name}</div>
+              <div class="ex-meta">${ex.sets} × ${ex.target} · Pause ${ex.rest}s</div>
+            </div>
+            <button class="btn btn-surface btn-sm" onclick="startFloatTimer(${ex.rest},'${ex.name.replace(/'/g,'')}')">⏱ ${ex.rest}s</button>
+          </div>
+          <div class="ex-cue">${ex.cue}</div>
+          ${prev ? `<div class="ex-prev"><span>Letztes Mal: <strong>${prev.kg||'–'} ${ex.unit||'kg'} × ${prev.reps||'–'}</strong></span><span>${prev.date.slice(5)}</span></div>` : ''}
+          <div class="set-head"><span>Satz</span><span>${ex.unit||'kg'}</span><span>Wdh</span><span>✓</span></div>
+          ${rows}
+        </div>`;
+    });
+    html += `<button class="btn btn-green" onclick="finishDay()">✅ Einheit abschließen & speichern</button>`;
+  } else {
+    html += `<div class="card">`;
+    w.items.forEach(it => {
+      const k = `${d}|${it.id}`;
+      const ok = !!state.cardioDone[k];
+      html += `
+        <div class="chk-row ${ok?'checked':''}" onclick="toggleCardio('${k}')">
+          <div class="chk-sq">✓</div>
+          <div><div class="chk-t">${it.title}</div><div class="chk-d">${it.desc}</div></div>
+        </div>`;
+    });
+    html += `<button class="btn btn-green" style="margin-top:8px;" onclick="finishDay()">✅ Tag als erledigt speichern</button></div>`;
+  }
+  document.getElementById('workoutWrap').innerHTML = html;
+}
+
+function pickDay(i) { state.day = i; save(); renderHeader(); renderDays(); renderWorkout(); }
+function setVal(k, exId, f, v) {
+  if (!state.sets[k]) state.sets[k] = { kg:'', reps:'', done:false };
+  state.sets[k][f] = v;
+  if (v) state.lastBest[exId] = { kg:state.sets[k].kg||state.lastBest[exId]?.kg||'', reps:state.sets[k].reps||state.lastBest[exId]?.reps||'', date:today() };
+  save();
+}
+function toggleSet(k, exId, rest, name) {
+  if (!state.sets[k]) state.sets[k] = { kg:state.lastBest[exId]?.kg||'', reps:'', done:false };
+  state.sets[k].done = !state.sets[k].done;
+  if (state.sets[k].done) {
+    if (state.sets[k].kg || state.sets[k].reps) state.lastBest[exId] = { kg:state.sets[k].kg, reps:state.sets[k].reps, date:today() };
+    startFloatTimer(rest, name);
+    beep(680, 65, 1);
+  }
+  save(); renderWorkout();
+}
+function toggleCardio(k) { state.cardioDone[k] = !state.cardioDone[k]; save(); renderWorkout(); }
+function finishDay() {
+  const w = PLAN[state.phase][state.day];
+  if (!state.history.some(h => h.date === today() && h.day === state.day && h.phase === state.phase)) {
+    state.history.unshift({ date:today(), phase:state.phase, day:state.day, title:w.title });
+    save();
+  }
+  beep(880, 120, 2); toast('Stark! Einheit gespeichert 💪');
+  renderHeader(); renderDays(); renderStats();
+}
+
+/* ===== REHA TAB ===== */
+function renderReha() {
+  updatePain(Number(document.getElementById('painSlider').value));
+  const d = today();
+  document.getElementById('rehaList').innerHTML = REHA_ITEMS.map(r => {
+    const k = `${d}|${r.id}`, ok = !!state.rehaDone[k];
+    return `<div class="chk-row ${ok?'checked':''}" onclick="toggleReha('${k}')"><div class="chk-sq">✓</div><div><div class="chk-t">${r.title}</div><div class="chk-d">${r.desc}</div></div></div>`;
+  }).join('');
+
+  const rtsCount = RTS_ITEMS.filter(r => state.rtsDone[r.id]).length;
+  document.getElementById('rtsBadge').textContent = `${rtsCount} / 4`;
+  document.getElementById('rtsBadge').className = `pill ${rtsCount===4?'green':'blue'}`;
+  document.getElementById('rtsSub').textContent = rtsCount===4 ? 'Alle Kriterien erfüllt – bereit für Phase C!' : `${rtsCount} von 4 Kriterien erfüllt`;
+  document.getElementById('rtsBar').style.width = `${(rtsCount/4)*100}%`;
+  document.getElementById('rtsList').innerHTML = RTS_ITEMS.map(r => {
+    const ok = !!state.rtsDone[r.id];
+    return `<div class="chk-row ${ok?'checked':''}" onclick="toggleRts('${r.id}')"><div class="chk-sq">✓</div><div><div class="chk-t">${r.title}</div><div class="chk-d">${r.desc}</div></div></div>`;
+  }).join('');
+
+  const h = document.getElementById('painHist');
+  h.innerHTML = !state.painLogs.length
+    ? `<div class="small">Noch keine Einträge – logge nach dem Training kurz 0–10.</div>`
+    : state.painLogs.slice(0,6).map(p => {
+        const c = p.score<=2?'green':(p.score===3?'yellow':'red');
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;"><span><strong>${p.date.slice(5)}</strong> · ${p.note||'Check'}</span><span class="pill ${c}">${p.score}/10</span></div>`;
+      }).join('');
+}
+function updatePain(v) {
+  document.getElementById('painNum').textContent = `${v} / 10`;
+  const box = document.getElementById('painBox'), p = document.getElementById('ampelPill');
+  if (v <= 2) {
+    box.className='banner good'; box.innerHTML='🟢 <strong>0–2/10 (Grün):</strong> Perfekt! Gewebe reagiert gut – Plan normal weiterführen.';
+    p.className='pill green'; p.textContent='🟢 Grün';
+  } else if (v === 3) {
+    box.className='banner warn'; box.innerHTML='🟡 <strong>3/10 (Gelb):</strong> Leichtes Ziehen – Gewicht/Radius um 25 % reduzieren, nicht steigern.';
+    p.className='pill yellow'; p.textContent='🟡 Gelb';
+  } else {
+    box.className='banner danger'; box.innerHTML='🔴 <strong>>3/10 (Rot):</strong> Übung sofort abbrechen! Trapez schonen und morgen erneut bewerten.';
+    p.className='pill red'; p.textContent='🔴 Rot';
+  }
+}
+document.getElementById('painSlider').addEventListener('input', e => updatePain(Number(e.target.value)));
+function logPain() {
+  state.painLogs.unshift({ date:today(), score:Number(document.getElementById('painSlider').value), note:document.getElementById('painNote').value.trim() });
+  document.getElementById('painNote').value=''; save(); toast('Ampel geloggt'); renderReha();
+}
+function toggleReha(k) { state.rehaDone[k]=!state.rehaDone[k]; save(); renderReha(); }
+function toggleRts(id) { state.rtsDone[id]=!state.rtsDone[id]; save(); renderReha(); }
+function resetRehaToday() { const d=today(); REHA_ITEMS.forEach(r=>delete state.rehaDone[`${d}|${r.id}`]); save(); renderReha(); }
+
+/* ===== BIG CIRCULAR TIMER ===== */
+let bt = { key:'vo2max', running:false, phase:'work', round:1, rem:240, tot:240, int:null, custom:null };
+const RING_C = 2 * Math.PI * 98;
+
+function renderPresets() {
+  document.getElementById('presetGrid').innerHTML = Object.entries(PRESETS).map(([k,p]) => `
+    <button class="preset-btn ${bt.key===k && !bt.custom ? 'active':''}" onclick="selectPreset('${k}')">
+      <div class="preset-n">${p.name}</div><div class="preset-i">${p.info}</div>
+    </button>`).join('');
+}
+function selectPreset(k) {
+  clearInterval(bt.int); keepAwake(false);
+  const p = PRESETS[k];
+  bt = { key:k, running:false, phase:p.mode==='zone2'?'zone2':'work', round:1, rem:p.work, tot:p.work, int:null, custom:null };
+  renderPresets(); renderBigTimer();
+}
+function selectSimpleTimer(sec, name) {
+  clearInterval(bt.int); keepAwake(false);
+  bt = { key:null, running:false, phase:'rest', round:1, rem:sec, tot:sec, int:null, custom:{ name, work:sec, rest:0, rounds:1, hr:'Satz-Pause' } };
+  renderPresets(); renderBigTimer();
+}
+function jumpPreset(k) { switchView('timer'); selectPreset(k); }
+
+function renderBigTimer() {
+  const p = bt.custom || PRESETS[bt.key];
+  const m = String(Math.floor(Math.max(0,bt.rem)/60)).padStart(2,'0');
+  const s = String(Math.max(0,bt.rem)%60).padStart(2,'0');
+  document.getElementById('tClock').textContent = `${m}:${s}`;
+  document.getElementById('timerHrPill').textContent = p.hr;
+  document.getElementById('tStartBtn').textContent = bt.running ? '⏸ Pause' : '▶ Start';
+  const stroke = document.getElementById('bigRingStroke');
+  const col = bt.phase==='work' ? '#f43f5e' : (bt.phase==='rest' ? '#22c55e' : '#38bdf8');
+  stroke.setAttribute('stroke', col);
+  stroke.setAttribute('stroke-dashoffset', (RING_C * (1 - Math.max(0, bt.rem / Math.max(1, bt.tot)))).toFixed(1));
+  const phTxt = bt.phase==='zone2' ? 'ZONE 2 · AEROB' : (bt.phase==='work' ? 'ARBEIT · GAS!' : 'LOCKER / PAUSE');
+  document.getElementById('tPhase').textContent = bt.running ? phTxt : p.name.toUpperCase();
+  document.getElementById('tSub').textContent = p.rounds > 1 ? `Runde ${bt.round} von ${p.rounds}` : p.hr;
+}
+
+function toggleBigTimer() {
+  if (bt.running) { clearInterval(bt.int); bt.running=false; keepAwake(false); renderBigTimer(); return; }
+  beep(740, 120, 1); bt.running=true; keepAwake(true); renderBigTimer();
+  bt.int = setInterval(() => {
+    bt.rem--;
+    if (bt.rem <= 3 && bt.rem > 0) beep(520, 75, 1);
+    if (bt.rem <= 0) {
+      const p = bt.custom || PRESETS[bt.key];
+      if (bt.phase==='work' && p.rest > 0) { bt.phase='rest'; bt.rem=p.rest; bt.tot=p.rest; beep(600, 170, 2); }
+      else if (bt.round < p.rounds) { bt.round++; bt.phase='work'; bt.rem=p.work; bt.tot=p.work; beep(980, 190, 2); }
+      else { clearInterval(bt.int); bt.running=false; keepAwake(false); beep(1040, 220, 3); toast('Timer fertig! 🔥'); }
+    }
+    renderBigTimer();
+  }, 1000);
+}
+function resetBigTimer() { bt.custom ? selectSimpleTimer(bt.custom.work, bt.custom.name) : selectPreset(bt.key||'vo2max'); }
+
+/* ===== NUTRITION & -65 KG ===== */
+function setNutriMode(m) { state.nutriMode=m; save(); renderNutri(); }
+function renderNutri() {
+  const tr = state.nutriMode === 'train';
+  document.getElementById('btnTDay').className = `btn btn-sm ${tr?'btn-primary':'btn-surface'}`;
+  document.getElementById('btnRDay').className = `btn btn-sm ${!tr?'btn-primary':'btn-surface'}`;
+  const mac = tr
+    ? [{v:'~2.700',l:'kcal'},{v:'140 g',l:'Protein'},{v:'345 g',l:'Carbs'},{v:'75 g',l:'Fett'}]
+    : [{v:'~2.400',l:'kcal'},{v:'140 g',l:'Protein'},{v:'270 g',l:'Carbs'},{v:'80 g',l:'Fett'}];
+  document.getElementById('macroGrid').innerHTML = mac.map(x=>`<div class="macro-box"><div class="macro-v">${x.v}</div><div class="macro-l">${x.l}</div></div>`).join('');
+
+  const d = today(), g = tr ? 3.5 : 3.0, cur = state.water[d] || 0;
+  document.getElementById('wCur').textContent = cur.toFixed(2).replace('.',',');
+  document.getElementById('wGoal').textContent = g.toFixed(1).replace('.',',');
+  document.getElementById('waterBar').style.width = `${Math.min(100,(cur/g)*100)}%`;
+
+  document.getElementById('mealList').innerHTML = MEALS.map(m => {
+    const k = `${d}|${m.id}`, ok = !!state.mealsDone[k];
+    return `<div class="chk-row ${ok?'checked':''}" onclick="toggleMeal('${k}')"><div class="chk-sq">✓</div><div><div class="chk-t">${m.time} · ${m.title}</div><div class="chk-d">${m.desc}</div></div></div>`;
+  }).join('');
+
+  const rec = state.weights.slice(0,7), badge = document.getElementById('avgWBadge'), st = document.getElementById('wStatus');
+  if (!rec.length) {
+    badge.textContent='– kg'; badge.className='pill';
+    st.innerHTML=`<div class="small">Trage morgens nüchtern dein Gewicht ein für den 7-Tage-Schnitt.</div>`;
+    document.getElementById('wChart').innerHTML='';
+  } else {
+    const avg = rec.reduce((a,b)=>a+b.kg,0)/rec.length;
+    badge.textContent = `Ø ${avg.toFixed(1).replace('.',',')} kg`;
+    if (avg>=64.8 && avg<=65.5) { badge.className='pill green'; st.innerHTML=`<div class="banner good">🎯 <strong>Volltreffer!</strong> Perfekt im -65-kg-Zielband (64,8–65,5 kg).</div>`; }
+    else if (avg>65.5) { badge.className='pill yellow'; st.innerHTML=`<div class="banner warn">⚖️ <strong>Etwas drüber (${avg.toFixed(1)} kg):</strong> Falls 2 Wo >65,8 kg → abends an Ruhetagen −150 kcal (Carbs leicht runter).</div>`; }
+    else { badge.className='pill blue'; st.innerHTML=`<div class="banner info">⚡ <strong>Leicht drunter (${avg.toFixed(1)} kg):</strong> +150 kcal ums Training für volle Explosivität!</div>`; }
+    const pts = [...state.weights.slice(0,10)].reverse();
+    const min = Math.min(64.0, ...pts.map(p=>p.kg))-0.3, max = Math.max(66.5, ...pts.map(p=>p.kg))+0.3;
+    const W=320, H=88, yOf = v => H-14-((v-min)/(max-min))*(H-28);
+    const poly = pts.map((p,i)=>`${pts.length===1?W/2:16+i*((W-32)/(pts.length-1))},${yOf(p.kg)}`).join(' ');
+    document.getElementById('wChart').innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:88px;background:var(--surface-2);border-radius:11px;">
+        <rect x="0" y="${yOf(65.5)}" width="${W}" height="${Math.max(2,yOf(64.8)-yOf(65.5))}" fill="rgba(34,197,94,0.16)"/>
+        <line x1="0" y1="${yOf(65.0)}" x2="${W}" y2="${yOf(65.0)}" stroke="rgba(34,197,94,0.55)" stroke-dasharray="4 3"/>
+        ${pts.length>1?`<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${poly}"/>`:''}
+        ${pts.map((p,i)=>`<circle cx="${pts.length===1?W/2:16+i*((W-32)/(pts.length-1))}" cy="${yOf(p.kg)}" r="3.8" fill="#38bdf8"/>`).join('')}
+        <text x="8" y="${yOf(65.0)-4}" fill="#22c55e" font-size="9.5" font-weight="800">65,0 kg</text>
+      </svg>`;
+  }
+}
+function logWeight() {
+  const v = parseFloat(document.getElementById('wInput').value.replace(',','.'));
+  if (!v || v<40 || v>120) return toast('Ungültiges Gewicht');
+  state.weights.unshift({ date:today(), kg:Math.round(v*10)/10 });
+  document.getElementById('wInput').value=''; save(); toast('Gewicht gespeichert'); renderNutri();
+}
+function addWater(d) { const t=today(); state.water[t]=Math.max(0,Math.round(((state.water[t]||0)+d)*100)/100); save(); renderNutri(); }
+function toggleMeal(k) { state.mealsDone[k]=!state.mealsDone[k]; save(); renderNutri(); }
+function resetNutriToday() { const d=today(); MEALS.forEach(m=>delete state.mealsDone[`${d}|${m.id}`]); state.water[d]=0; save(); renderNutri(); }
+
+/* ===== STATS & RETEST ===== */
+function deltaTxt(cur, base, lowerIsBetter=false, unit='') {
+  if (!cur && cur !== 0) return '';
+  const diff = +(cur - base).toFixed(1);
+  if (diff === 0) return ' (±0)';
+  const good = lowerIsBetter ? diff < 0 : diff > 0;
+  return ` <span style="color:${good?'var(--green)':'var(--yellow)'}">(${diff>0?'+':''}${diff}${unit})</span>`;
+}
+function renderStats() {
+  const rt = state.retest || {};
+  document.getElementById('rt_ecw').value = rt.ecw || '';
+  document.getElementById('rt_pa').value = rt.pa || '';
+  document.getElementById('rt_torso').value = rt.torso || '';
+  document.getElementById('rt_armr').value = rt.armr || '';
+
+  document.getElementById('mescanGrid').innerHTML = `
+    <div class="stat-box"><div class="stat-l">Gewicht / KFA</div><div class="stat-v">66,7 kg · 14,9%</div><div class="stat-s">Ziel: ~65 kg · 11–12%</div></div>
+    <div class="stat-box"><div class="stat-l">ECW (Wasser)</div><div class="stat-v" style="color:var(--yellow)">${rt.ecw ? rt.ecw+'%' : '39,2 %'}${rt.ecw ? deltaTxt(+rt.ecw,39.2,true,'%') : ''}</div><div class="stat-s">Ziel: 37–38 %</div></div>
+    <div class="stat-box"><div class="stat-l">Torso-Muskel</div><div class="stat-v">${rt.torso ? rt.torso+' kg' : '14,1 kg'}${rt.torso ? deltaTxt(+rt.torso,14.1,false,'') : ''}</div><div class="stat-s">Beine Top: 12,7 kg</div></div>
+    <div class="stat-box"><div class="stat-l">Arm R vs. Arm L</div><div class="stat-v">${rt.armr ? rt.armr : '1,7'} vs 1,8 kg${rt.armr ? deltaTxt(+rt.armr,1.7,false,'') : ''}</div><div class="stat-s">Ziel: Angleichen!</div></div>
+    <div class="stat-box"><div class="stat-l">Phasenwinkel</div><div class="stat-v" style="color:var(--green)">${rt.pa ? rt.pa+'°' : '6,0°'}${rt.pa ? deltaTxt(+rt.pa,6.0,false,'°') : ''}</div><div class="stat-s">Ziel: 6,2–6,5°+</div></div>
+    <div class="stat-box"><div class="stat-l">HRV / Puls</div><div class="stat-v">69 ms · 72 bpm</div><div class="stat-s">HFmax: 196 bpm</div></div>
+  `;
+
+  document.getElementById('histList').innerHTML = !state.history.length
+    ? `<div class="small">Noch keine Einheit abgeschlossen.</div>`
+    : state.history.slice(0,15).map(h => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+        <div><strong>${h.title}</strong><div class="small">${h.date} · Phase ${h.phase}</div></div>
+        <span class="pill green">✓</span>
+      </div>`).join('');
+}
+function saveRetest() {
+  state.retest = {
+    ecw: document.getElementById('rt_ecw').value,
+    pa: document.getElementById('rt_pa').value,
+    torso: document.getElementById('rt_torso').value,
+    armr: document.getElementById('rt_armr').value
+  };
+  save(); toast('Re-Test gespeichert!'); renderStats();
+}
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  a.download = `ringen-tracker-backup-${today()}.json`; a.click(); toast('Backup gespeichert');
+}
+function importData(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { try { state = {...defState(), ...JSON.parse(r.result)}; save(); let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+document.addEventListener('click', async e => {
+  if (e.target && e.target.id === 'installBtn' && deferredPrompt) {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    const bar = document.getElementById('installBar');
+    if (bar) bar.style.display = 'none';
+    if (res && res.outcome === 'accepted') toast('App wird installiert!');
+  }
+});
+initAll(); toast('Backup geladen!'); } catch(err){ toast('Ungültige Datei'); } };
+  r.readAsText(f);
+}
+function clearAll() { if (!confirm('Wirklich alle Daten zurücksetzen?')) return; state = defState(); save(); let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+document.addEventListener('click', async e => {
+  if (e.target && e.target.id === 'installBtn' && deferredPrompt) {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    const bar = document.getElementById('installBar');
+    if (bar) bar.style.display = 'none';
+    if (res && res.outcome === 'accepted') toast('App wird installiert!');
+  }
+});
+initAll(); toast('Zurückgesetzt'); }
+
+/* ===== NAV & INIT ===== */
+function switchView(n) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+n).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === n));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+document.querySelectorAll('.phase-btn').forEach(b => b.addEventListener('click', () => {
+  state.phase = b.dataset.phase; save(); renderHeader(); renderDays(); renderWorkout();
+}));
+
+function initAll() {
+  renderHeader(); renderDays(); renderWorkout(); renderReha(); renderPresets(); renderBigTimer(); renderNutri(); renderStats();
+}
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const bar = document.getElementById('installBar');
+  if (bar) bar.style.display = 'flex';
+});
+document.addEventListener('click', async e => {
+  if (e.target && e.target.id === 'installBtn' && deferredPrompt) {
+    deferredPrompt.prompt();
+    const res = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    const bar = document.getElementById('installBar');
+    if (bar) bar.style.display = 'none';
+    if (res && res.outcome === 'accepted') toast('App wird installiert!');
+  }
+});
+initAll();
+</script>
+</body>
+</html>

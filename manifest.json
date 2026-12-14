@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Ringen -65 kg · Trainings-App",
+  "short_name": "Ringen -65",
+  "description": "Persönlicher Reha-, Kraft-, Explosivitäts- und Ausdauer-Tracker für Ringen -65 kg",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d14",
+  "theme_color": "#090d14",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
