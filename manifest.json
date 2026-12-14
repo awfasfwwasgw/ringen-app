@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Ringen -65 kg · Trainings-App",
-  "short_name": "Ringen -65",
-  "description": "Persönlicher Reha-, Kraft-, Explosivitäts- und Ausdauer-Tracker für Ringen -65 kg",
+  "name": "BeAbu",
+  "short_name": "BeAbu",
+  "description": "BeAbu · Persönlicher Trainings-, Reha- & -65 kg Tracker",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE = 'ringen65-gh-v1';
+const CACHE = 'beabu-pwa-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', e => {
